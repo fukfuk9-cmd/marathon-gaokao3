@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>跑步成绩 · 2026高考排名换算器</title>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: linear-gradient(135deg,#0f2027 0%,#203a43 50%,#2c5364 100%); color:#1f2933; min-height:100vh; padding:20px; }
+  .wrap { max-width:880px; margin:0 auto; }
+  .card { background:#fff; border-radius:18px; box-shadow:0 20px 50px rgba(0,0,0,.35); overflow:hidden; }
+  .head { background:linear-gradient(135deg,#ff6a00 0%,#ee0979 100%); color:#fff; padding:26px 28px; }
+  .head h1 { font-size:22px; letter-spacing:1px; }
+  .head .yr { display:inline-block; background:rgba(255,255,255,.22); padding:2px 10px; border-radius:8px; font-size:13px; font-weight:700; margin-left:6px; }
+  .head p { font-size:13px; opacity:.92; margin-top:8px; line-height:1.6; }
+  .body { padding:26px 28px 30px; }
+  .tabs { display:flex; gap:8px; margin-bottom:16px; }
+  .tab { flex:1; text-align:center; padding:10px; border-radius:10px; background:#eef2f5; cursor:pointer; font-size:14px; font-weight:600; color:#52606d; transition:all .2s; user-select:none; }
+  .tab.active { background:linear-gradient(135deg,#ff6a00,#ee0979); color:#fff; }
+  .field { margin-bottom:16px; }
+  label { display:block; font-size:13px; font-weight:600; color:#52606d; margin-bottom:8px; }
+  .time-row { display:flex; gap:8px; align-items:center; }
+  .time-row input { width:100%; padding:12px; border:2px solid #e4e7eb; border-radius:10px; font-size:16px; text-align:center; font-weight:600; transition:border .2s; }
+  .time-row input:focus { outline:none; border-color:#ee0979; }
+  .unit { font-size:13px; color:#9aa5b1; font-weight:600; }
+  .gender-row { display:flex; gap:10px; }
+  .gender-row .tab { flex:1; }
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  select { width:100%; padding:12px; border:2px solid #e4e7eb; border-radius:10px; font-size:14px; background:#fff; color:#1f2933; font-weight:600; }
+  .seg { display:flex; gap:8px; }
+  .seg .tab { font-size:13px; padding:9px; }
+  .btn { width:100%; padding:14px; border:none; border-radius:12px; cursor:pointer; background:linear-gradient(135deg,#11998e,#38ef7d); color:#043; font-size:16px; font-weight:700; letter-spacing:1px; margin-top:6px; transition:transform .1s; }
+  .btn:active { transform:scale(.98); }
+  .result { margin-top:24px; padding:0; border-radius:14px; overflow:hidden; border:2px solid #f0f0f0; display:none; }
+  .result.show { display:block; animation:pop .4s ease; }
+  @keyframes pop { from{opacity:0; transform:translateY(12px);} to{opacity:1; transform:none;} }
+  .r-hero { padding:22px; text-align:center; color:#fff; }
+  .r-hero .big { font-size:26px; font-weight:800; letter-spacing:1px; }
+  .r-hero .sub { font-size:13px; opacity:.92; margin-top:6px; }
+  .r-body { padding:20px 22px; background:#fafbfc; }
+  .stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
+  .stat { background:#fff; border:1px solid #eef1f4; border-radius:10px; padding:14px; text-align:center; }
+  .stat .num { font-size:22px; font-weight:800; color:#ee0979; }
+  .stat .lbl { font-size:11px; color:#9aa5b1; margin-top:4px; font-weight:600; }
+  .verdict { padding:14px; border-radius:10px; text-align:center; font-weight:700; font-size:15px; margin-bottom:14px; }
+  .bar-wrap { margin:14px 0; }
+  .bar-label { font-size:12px; color:#9aa5b1; font-weight:600; margin-bottom:6px; display:flex; justify-content:space-between; }
+  .bar-track { height:12px; background:#eef1f4; border-radius:6px; overflow:hidden; }
+  .bar-fill { height:100%; border-radius:6px; background:linear-gradient(90deg,#ff6a00,#ee0979); }
+  .unilist { font-size:13px; color:#52606d; line-height:1.7; }
+  .unilist b { color:#1f2933; }
+  .uni-box { background:#fff; border:1px solid #eef1f4; border-radius:10px; padding:14px; margin-bottom:12px; }
+  .uni-box .utitle { font-size:13px; font-weight:700; color:#ee0979; margin-bottom:8px; }
+  .uni-col-title { font-size:12px; font-weight:700; color:#555; margin:8px 0 6px; }
+  .uni-col-title span { color:#ee0979; }
+  .uni-tags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:4px; }
+  .uni-tag { background:linear-gradient(135deg,#667eea,#764ba2); color:#fff; font-size:12px; font-weight:600; padding:5px 10px; border-radius:6px; }
+  .repeat { background:#2c3e50; color:#f1c40f; border-radius:10px; padding:14px; text-align:center; font-weight:700; font-size:15px; margin-bottom:12px; }
+  .toggle-info { font-size:12px; color:#11998e; cursor:pointer; font-weight:600; margin-top:10px; text-align:center; }
+  .hidden { display:none; }
+  .tier-table { width:100%; border-collapse:collapse; font-size:12px; margin-top:10px; }
+  .tier-table th,.tier-table td { padding:7px 6px; border:1px solid #eef1f4; text-align:center; }
+  .tier-table th { background:#f4f6f8; color:#52606d; font-weight:700; }
+  .share-btn { margin-top:14px; width:100%; padding:11px; border:none; border-radius:10px; background:linear-gradient(135deg,#667eea,#764ba2); color:#fff; font-weight:700; font-size:14px; cursor:pointer; }
+  .note { font-size:11px; color:#9aa5b1; line-height:1.7; margin-top:18px; padding-top:14px; border-top:1px dashed #e4e7eb; }
+  .card-shot { width:360px; background:linear-gradient(160deg,#1a2a6c,#b21f1f,#fdbb2d); padding:22px; color:#fff; text-align:center; }
+  .card-shot .cs-nick { font-size:15px; font-weight:800; margin-bottom:6px; text-shadow:0 1px 4px rgba(0,0,0,.3); min-height:4px; }
+  .card-shot .cs-uni { font-size:12px; font-weight:600; background:rgba(255,255,255,.16); border-radius:8px; padding:7px 10px; margin-bottom:12px; line-height:1.5; }
+  .card-shot .cs-top { font-size:13px; opacity:.9; }
+  .card-shot .cs-big { font-size:40px; font-weight:900; margin:8px 0; letter-spacing:2px; text-shadow:0 2px 8px rgba(0,0,0,.3); }
+  .card-shot .cs-ver { font-size:14px; font-weight:700; margin-bottom:14px; }
+  .card-shot .cs-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .card-shot .cs-cell { background:rgba(255,255,255,.16); border-radius:10px; padding:10px; }
+  .card-shot .cs-cell .n { font-size:20px; font-weight:800; }
+  .card-shot .cs-cell .l { font-size:10px; opacity:.85; margin-top:3px; }
+  .card-shot .cs-foot { font-size:10px; opacity:.8; margin-top:14px; line-height:1.6; }
+  #shotWrap { position:fixed; left:-9999px; top:0; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.7); display:none; align-items:center; justify-content:center; z-index:99; padding:20px; }
+  .modal.show { display:flex; }
+  .modal-inner { background:#fff; border-radius:14px; padding:16px; max-width:400px; text-align:center; }
+  .modal-inner img { max-width:100%; border-radius:10px; }
+  .modal-inner .close { margin-top:12px; padding:9px 20px; border:none; border-radius:8px; background:#ee0979; color:#fff; font-weight:700; cursor:pointer; }
+  .modal-inner .hint { font-size:12px; color:#9aa5b1; margin-top:8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="head">
+      <h1>🏃‍♂️ 跑步成绩 → 高考排名 换算器<span class="yr">2026</span></h1>
+      <p>输入半马/全马成绩，换算成 <b>2026 年</b>当地高考同比例排名，并给出<b>当地可对标的具体大学</b>；若落榜则提示"需要复读"。支持全国各省市。</p>
+    </div>
+    <div class="body">
+      <div class="tabs">
+        <div class="tab active" data-type="half">半程马拉松</div>
+        <div class="tab" data-type="full">全程马拉松</div>
+      </div>
+
+      <div class="field">
+        <label>昵称（选填，会显示在分享卡片上）</label>
+        <input id="nick" type="text" maxlength="12" placeholder="例如：跑步的张三" style="width:100%;padding:12px;border:2px solid #e4e7eb;border-radius:10px;font-size:15px;font-weight:600;">
+      </div>
+
+      <div class="field">
+        <label>年龄（选填，用于年龄系数折算，默认30岁基准）</label>
+        <input id="age" type="number" min="10" max="90" placeholder="例如：50" style="width:100%;padding:12px;border:2px solid #e4e7eb;border-radius:10px;font-size:15px;font-weight:600;">
+        <div style="font-size:11px;color:#9aa5b1;margin-top:6px;line-height:1.6;">按<b>中国田协大众选手等级标准</b>分年龄组折算：50岁男半马一级线=1:50（比34岁组的1:35更宽），同龄更难→折算后按更高水平换算。<a href="javascript:void(0)" onclick="document.getElementById('caaTable').style.display=(document.getElementById('caaTable').style.display==='block'?'none':'block')" style="color:#667eea;font-weight:700;">查看田协标准▾</a></div>
+        <div id="caaTable" style="display:none;font-size:11px;color:#576574;margin-top:8px;line-height:1.7;background:#f8f9fb;border-radius:8px;padding:10px;overflow-x:auto;"></div>
+      </div>
+
+      <div class="field">
+        <label>完赛时间（时 / 分 / 秒）</label>
+        <div class="time-row">
+          <input id="h" type="number" min="0" max="10" placeholder="时" value="1">
+          <span class="unit">时</span>
+          <input id="m" type="number" min="0" max="59" placeholder="分" value="30">
+          <span class="unit">分</span>
+          <input id="s" type="number" min="0" max="59" placeholder="秒" value="0">
+          <span class="unit">秒</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>性别（田协等级标准男女不同）</label>
+        <div class="gender-row">
+          <div class="tab active" data-gender="M" id="gm">男</div>
+          <div class="tab" data-gender="F" id="gf">女</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <label>高考省份</label>
+          <select id="prov"></select>
+        </div>
+        <div class="field" id="keleiField">
+          <label>科类</label>
+          <select id="kelei">
+            <option value="physical">物理类/理科</option>
+            <option value="history">历史类/文科</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>换算口径</label>
+        <div class="seg">
+          <div class="tab active" data-mode="pct" id="mpct">百分位对齐（推荐）</div>
+          <div class="tab" data-mode="linear" id="mlin">分数直映</div>
+        </div>
+      </div>
+
+      <button class="btn" onclick="calc()">开始换算 🎯</button>
+
+      <div class="result" id="result">
+        <div class="r-hero" id="rHero">
+          <div class="big" id="rBig"></div>
+          <div class="sub" id="rSub"></div>
+        </div>
+        <div class="r-body">
+          <div class="stat-grid">
+            <div class="stat"><div class="num" id="rPct"></div><div class="lbl">跑者水平百分位<br>(超过同性别跑者)</div></div>
+            <div class="stat"><div class="num" id="rScore"></div><div class="lbl" id="lblScore">等效 2026 高考分<br>(750分制)</div></div>
+            <div class="stat"><div class="num" id="rRank"></div><div class="lbl" id="lblRank">全省等效排名</div></div>
+            <div class="stat"><div class="num" id="rTier"></div><div class="lbl">院校层次</div></div>
+          </div>
+          <div id="ageNote" style="display:none;font-size:12px;color:#667eea;background:#eef1fd;border-radius:8px;padding:9px 12px;margin-bottom:12px;line-height:1.6;font-weight:600;"></div>
+          <div class="verdict" id="rVerdict"></div>
+          <div id="repeatBox"></div>
+          <div class="uni-box">
+            <div class="utitle">🎓 可对标院校推荐（2026）</div>
+            <div class="uni-col-title">📍 本省 · <span id="rProvName"></span></div>
+            <div class="uni-tags" id="rUniTags"></div>
+            <div class="uni-col-title">🇨🇳 全国其他省</div>
+            <div class="uni-tags" id="rUniTagsNat"></div>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar-label"><span>你的等效百分位</span><span id="barPctTxt"></span></div>
+            <div class="bar-track"><div class="bar-fill" id="barFill" style="width:0%"></div></div>
+          </div>
+          <div class="unilist" id="rUni"></div>
+          <button class="share-btn" onclick="shareCard()">📣 生成分享卡片</button>
+          <div class="toggle-info" onclick="toggleTable()">📋 查看院校层次对照表 ▾</div>
+          <div id="tierTableWrap" class="hidden">
+            <table class="tier-table">
+              <tr><th>层次</th><th>百分位</th><th>高考分(约)</th><th>代表院校</th></tr>
+              <tr><td>清北</td><td>≥99.9%</td><td>690+</td><td>清华、北大</td></tr>
+              <tr><td>985</td><td>≥99%</td><td>660-689</td><td>省内顶级985等</td></tr>
+              <tr><td>211</td><td>≥97%</td><td>620-659</td><td>省内211等</td></tr>
+              <tr><td>一本</td><td>≥87%</td><td>540-619</td><td>省内重点一本</td></tr>
+              <tr><td>本科</td><td>≥40%</td><td>430-539</td><td>普通公办/民办本科</td></tr>
+              <tr><td>专科</td><td>≥10%</td><td>250-429</td><td>高职高专</td></tr>
+              <tr><td>落榜</td><td>&lt;10%</td><td>&lt;250</td><td>需复读</td></tr>
+            </table>
+          </div>
+          <div class="note" id="noteBox"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="shotWrap">
+  <div class="card-shot" id="cardShot">
+    <div class="cs-nick" id="csNick"></div>
+    <div class="cs-top" id="csTop"></div>
+    <div class="cs-big" id="csBig"></div>
+    <div class="cs-ver" id="csVer"></div>
+    <div class="cs-uni" id="csUni"></div>
+    <div class="cs-grid">
+      <div class="cs-cell"><div class="n" id="csPct"></div><div class="l">跑者百分位</div></div>
+      <div class="cs-cell"><div class="n" id="csScore"></div><div class="l">等效高考分</div></div>
+      <div class="cs-cell"><div class="n" id="csRank"></div><div class="l">全省排名</div></div>
+      <div class="cs-cell"><div class="n" id="csTier"></div><div class="l">院校层次</div></div>
+    </div>
+    <div class="cs-foot">跑步成绩 → 2026高考排名换算器<br>娱乐向换算 · 非官方数据</div>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-inner">
+    <img id="modalImg" alt="分享卡片">
+    <div class="hint">长按图片保存，或右键另存为</div>
+    <button class="close" onclick="closeModal()">关闭</button>
+  </div>
+</div>
+
+<script>
+// ===== 省份数据：一分一段锚点[pct,score] + 考生总数 + 当地代表院校 =====
+const PROV={
+  guangdong:{name:'广东',total:{physical:450000,history:300000},
+    physical:[[99.9,695],[99,662],[98,645],[97,630],[95,610],[92,590],[87,560],[80,530],[70,495],[60,460],[50,435],[40,410],[30,385],[20,355],[10,300],[5,240],[2,150]],
+    history:[[99.9,668],[99,635],[98,618],[97,602],[95,580],[92,558],[87,528],[80,498],[70,465],[60,435],[50,410],[40,385],[30,360],[20,330],[10,275],[5,215],[2,130]],
+    uni:{qingbei:['中山大学','华南理工大学'],985:['中山大学','华南理工大学'],211:['暨南大学','华南师范大学','华南农业大学'],yiben:['深圳大学','广州大学','广东工业大学','广东外语外贸大学'],benke:['广东技术师范大学','韶关学院','嘉应学院','广东石油化工学院'],zhuanke:['广东轻工职业技术大学','深圳职业技术大学']}},
+  beijing:{name:'北京',total:{physical:55000,history:55000},
+    physical:[[99.9,690],[99,660],[97,635],[95,615],[90,585],[80,545],[70,510],[60,478],[50,450],[40,425],[30,400],[20,370],[10,320],[5,260]],
+    history:[[99.9,685],[99,655],[97,628],[95,606],[90,575],[80,535],[70,500],[60,468],[50,440],[40,415],[30,390],[20,360],[10,310],[5,250]],
+    uni:{qingbei:['清华大学','北京大学'],985:['中国人民大学','北京师范大学','北京理工大学'],211:['中国传媒大学','中央财经大学','北京科技大学'],yiben:['首都师范大学','北京工业大学','北方工业大学'],benke:['北京联合大学','北京物资学院','北京印刷学院'],zhuanke:['北京电子科技职业学院','北京工业职业技术学院']}},
+  shanghai:{name:'上海',total:{physical:54000,history:54000},
+    physical:[[99.9,610],[99,580],[97,556],[95,535],[90,505],[80,465],[70,430],[60,400],[50,375],[40,350],[30,325],[20,295],[10,250],[5,200]],
+    history:[[99.9,605],[99,575],[97,550],[95,528],[90,498],[80,458],[70,422],[60,392],[50,366],[40,341],[30,316],[20,286],[10,240],[5,190]],
+    uni:{qingbei:['上海交通大学','复旦大学'],985:['同济大学','华东师范大学'],211:['上海财经大学','上海大学','华东理工大学'],yiben:['上海师范大学','上海理工大学','上海海事大学'],benke:['上海应用技术大学','上海第二工业大学','上海商学院'],zhuanke:['上海工艺美术职业学院','上海旅游高等专科学校']}},
+  jiangsu:{name:'江苏',total:{physical:480000,history:250000},
+    physical:[[99.9,680],[99,650],[97,622],[95,600],[90,570],[80,530],[70,494],[60,460],[50,430],[40,402],[30,374],[20,342],[10,292],[5,232]],
+    history:[[99.9,665],[99,632],[97,606],[95,584],[90,554],[80,514],[70,478],[60,445],[50,415],[40,388],[30,360],[20,330],[10,278],[5,220]],
+    uni:{qingbei:['南京大学','东南大学'],985:['南京大学','东南大学','南京航空航天大学'],211:['苏州大学','南京师范大学','河海大学'],yiben:['江苏大学','扬州大学','南通大学'],benke:['常州大学','江苏理工学院','盐城师范学院'],zhuanke:['南京工业职业技术大学','江苏工程职业技术学院']}},
+  zhejiang:{name:'浙江',total:{physical:390000,history:390000},
+    physical:[[99.9,695],[99,665],[97,636],[95,614],[90,584],[80,544],[70,508],[60,475],[50,446],[40,420],[30,394],[20,364],[10,312],[5,250]],
+    history:[[99.9,690],[99,660],[97,630],[95,608],[90,578],[80,538],[70,502],[60,470],[50,440],[40,414],[30,388],[20,358],[10,306],[5,246]],
+    uni:{qingbei:['浙江大学'],985:['浙江大学'],211:['宁波大学','中国美术学院','杭州电子科技大学(双一流)'],yiben:['浙江工业大学','浙江师范大学','杭州师范大学','浙江工商大学'],benke:['嘉兴大学','湖州师范学院','台州学院'],zhuanke:['金华职业技术学院','浙江机电职业技术大学']}},
+  shandong:{name:'山东',total:{physical:550000,history:550000},
+    physical:[[99.9,680],[99,650],[97,620],[95,598],[90,568],[80,528],[70,492],[60,458],[50,428],[40,400],[30,372],[20,340],[10,290],[5,230]],
+    history:[[99.9,672],[99,640],[97,610],[95,588],[90,558],[80,518],[70,482],[60,448],[50,418],[40,390],[30,362],[20,330],[10,280],[5,222]],
+    uni:{qingbei:['山东大学','中国海洋大学'],985:['山东大学','中国海洋大学'],211:['中国石油大学(华东)','山东大学(威海)'],yiben:['青岛大学','山东师范大学','山东科技大学'],benke:['齐鲁工业大学','青岛农业大学','山东交通学院'],zhuanke:['山东商业职业技术学院','淄博职业学院']}},
+  henan:{name:'河南',total:{physical:600000,history:400000},
+    physical:[[99.9,685],[99,655],[97,625],[95,602],[90,570],[80,528],[70,490],[60,455],[50,424],[40,396],[30,368],[20,335],[10,285],[5,225]],
+    history:[[99.9,668],[99,635],[97,605],[95,582],[90,550],[80,508],[70,470],[60,436],[50,405],[40,378],[30,350],[20,318],[10,268],[5,212]],
+    uni:{qingbei:['郑州大学'],985:['郑州大学'],211:['郑州大学','河南大学'],yiben:['河南师范大学','河南理工大学','河南科技大学'],benke:['河南工业大学','华北水利水电大学','信阳师范大学'],zhuanke:['黄河水利职业技术学院','河南职业技术学院']}},
+  sichuan:{name:'四川',total:{physical:380000,history:260000},
+    physical:[[99.9,688],[99,658],[97,628],[95,605],[90,574],[80,533],[70,496],[60,460],[50,430],[40,402],[30,374],[20,342],[10,292],[5,232]],
+    history:[[99.9,670],[99,638],[97,608],[95,585],[90,554],[80,512],[70,475],[60,440],[50,410],[40,382],[30,354],[20,322],[10,270],[5,215]],
+    uni:{qingbei:['四川大学','电子科技大学'],985:['四川大学','电子科技大学'],211:['西南交通大学','西南财经大学','四川农业大学'],yiben:['成都理工大学','四川师范大学','西南石油大学'],benke:['成都大学','西华大学','成都工业学院'],zhuanke:['四川工程职业技术学院','成都航空职业技术学院']}},
+  hubei:{name:'湖北',total:{physical:380000,history:240000},
+    physical:[[99.9,688],[99,658],[97,628],[95,605],[90,574],[80,533],[70,496],[60,460],[50,430],[40,402],[30,374],[20,342],[10,292],[5,232]],
+    history:[[99.9,670],[99,638],[97,608],[95,585],[90,554],[80,512],[70,475],[60,440],[50,410],[40,382],[30,354],[20,322],[10,270],[5,215]],
+    uni:{qingbei:['武汉大学','华中科技大学'],985:['武汉大学','华中科技大学'],211:['华中师范大学','中南财经政法大学','武汉理工大学'],yiben:['湖北大学','三峡大学','湖北工业大学'],benke:['武汉轻工大学','湖北师范大学','荆楚理工学院'],zhuanke:['武汉职业技术学院','襄阳职业技术学院']}},
+  hunan:{name:'湖南',total:{physical:420000,history:280000},
+    physical:[[99.9,688],[99,656],[97,626],[95,604],[90,574],[80,534],[70,498],[60,464],[50,434],[40,406],[30,378],[20,346],[10,296],[5,236]],
+    history:[[99.9,665],[99,632],[97,604],[95,582],[90,552],[80,512],[70,476],[60,444],[50,414],[40,388],[30,362],[20,332],[10,278],[5,220]],
+    uni:{qingbei:['国防科技大学'],985:['中南大学','湖南大学','国防科技大学'],211:['湖南师范大学','中南大学'],yiben:['湘潭大学','长沙理工大学','湖南农业大学'],benke:['湖南工业大学','湖南第一师范学院','衡阳师范学院'],zhuanke:['长沙民政职业技术学院','湖南工业职业技术学院']}},
+  hebei:{name:'河北',total:{physical:500000,history:300000},
+    physical:[[99.9,685],[99,655],[97,624],[95,600],[90,568],[80,526],[70,488],[60,452],[50,422],[40,394],[30,366],[20,333],[10,283],[5,224]],
+    history:[[99.9,668],[99,636],[97,606],[95,583],[90,551],[80,509],[70,471],[60,436],[50,405],[40,378],[30,350],[20,318],[10,268],[5,212]],
+    uni:{qingbei:['东北大学(秦皇岛)'],985:['东北大学(秦皇岛)'],211:['河北工业大学','华北电力大学(保定)'],yiben:['河北大学','燕山大学','河北师范大学'],benke:['河北工程大学','河北经贸大学','石家庄学院'],zhuanke:['石家庄职业技术学院','河北化工医药职业技术学院']}},
+  fujian:{name:'福建',total:{physical:240000,history:200000},
+    physical:[[99.9,688],[99,658],[97,628],[95,605],[90,574],[80,533],[70,496],[60,460],[50,430],[40,402],[30,374],[20,342],[10,292],[5,232]],
+    history:[[99.9,670],[99,638],[97,608],[95,585],[90,554],[80,512],[70,475],[60,440],[50,410],[40,382],[30,354],[20,322],[10,270],[5,215]],
+    uni:{qingbei:['厦门大学'],985:['厦门大学'],211:['福州大学','厦门大学'],yiben:['福建师范大学','福建农林大学','集美大学'],benke:['闽南师范大学','厦门理工学院','福建工程学院'],zhuanke:['福建船政交通职业学院','漳州职业技术学院']}},
+  tianjin:{name:'天津',total:{physical:70000,history:40000},
+    physical:[[99.9,690],[99,660],[97,635],[95,613],[90,582],[80,540],[70,502],[60,468],[50,438],[40,412],[30,386],[20,356],[10,308],[5,250]],
+    history:[[99.9,682],[99,652],[97,626],[95,604],[90,572],[80,530],[70,492],[60,458],[50,428],[40,402],[30,376],[20,346],[10,298],[5,240]],
+    uni:{qingbei:['南开大学','天津大学'],985:['南开大学','天津大学'],211:['天津医科大学','河北工业大学(天津)'],yiben:['天津师范大学','天津理工大学','天津工业大学'],benke:['天津城建大学','天津职业技术师范大学','天津农学院'],zhuanke:['天津职业大学','天津电子信息职业技术学院']}},
+  shaanxi:{name:'陕西',total:{physical:270000,history:160000},
+    physical:[[99.9,688],[99,658],[97,628],[95,604],[90,572],[80,530],[70,492],[60,456],[50,426],[40,398],[30,370],[20,338],[10,288],[5,228]],
+    history:[[99.9,668],[99,636],[97,606],[95,583],[90,551],[80,509],[70,471],[60,436],[50,405],[40,378],[30,350],[20,318],[10,266],[5,210]],
+    uni:{qingbei:['西安交通大学','西北工业大学'],985:['西安交通大学','西北工业大学','西北农林科技大学'],211:['西安电子科技大学','陕西师范大学','西北大学'],yiben:['西安理工大学','西安建筑科技大学','陕西科技大学'],benke:['西安工业大学','西安财经大学','渭南师范学院'],zhuanke:['陕西工业职业技术学院','西安航空职业技术学院']}},
+  chongqing:{name:'重庆',total:{physical:200000,history:150000},
+    physical:[[99.9,688],[99,658],[97,628],[95,605],[90,574],[80,533],[70,496],[60,460],[50,430],[40,402],[30,374],[20,342],[10,292],[5,232]],
+    history:[[99.9,670],[99,638],[97,608],[95,585],[90,554],[80,512],[70,475],[60,440],[50,410],[40,382],[30,354],[20,322],[10,270],[5,215]],
+    uni:{qingbei:['重庆大学'],985:['重庆大学'],211:['西南大学','重庆大学'],yiben:['重庆医科大学','重庆邮电大学','重庆交通大学'],benke:['重庆理工大学','重庆师范大学','重庆文理学院'],zhuanke:['重庆电子工程职业学院','重庆工业职业技术学院']}},
+  liaoning:{name:'辽宁',total:{physical:240000,history:150000},
+    physical:[[99.9,688],[99,658],[97,626],[95,602],[90,570],[80,528],[70,490],[60,454],[50,424],[40,396],[30,368],[20,336],[10,286],[5,226]],
+    history:[[99.9,668],[99,636],[97,605],[95,582],[90,550],[80,508],[70,470],[60,435],[50,404],[40,377],[30,349],[20,317],[10,265],[5,210]],
+    uni:{qingbei:['大连理工大学'],985:['大连理工大学','东北大学'],211:['辽宁大学','大连海事大学'],yiben:['中国医科大学','沈阳药科大学','辽宁师范大学'],benke:['沈阳工业大学','辽宁工业大学','渤海大学'],zhuanke:['辽宁省交通高等专科学校','沈阳职业技术学院']}},
+  jiangxi:{name:'江西',total:{physical:360000,history:220000},
+    physical:[[99.9,686],[99,656],[97,626],[95,602],[90,570],[80,528],[70,490],[60,454],[50,424],[40,396],[30,368],[20,335],[10,285],[5,225]],
+    history:[[99.9,668],[99,635],[97,605],[95,582],[90,550],[80,508],[70,470],[60,435],[50,404],[40,377],[30,349],[20,317],[10,266],[5,210]],
+    uni:{qingbei:['南昌大学'],985:['南昌大学'],211:['南昌大学'],yiben:['江西财经大学','江西师范大学','华东交通大学'],benke:['南昌航空大学','江西理工大学','江西农业大学'],zhuanke:['江西应用技术职业学院','九江职业技术学院']}},
+  anhui:{name:'安徽',total:{physical:360000,history:220000},
+    physical:[[99.9,688],[99,658],[97,628],[95,604],[90,572],[80,530],[70,492],[60,456],[50,426],[40,398],[30,370],[20,338],[10,288],[5,228]],
+    history:[[99.9,668],[99,636],[97,606],[95,583],[90,551],[80,509],[70,471],[60,436],[50,405],[40,378],[30,350],[20,318],[10,266],[5,210]],
+    uni:{qingbei:['中国科学技术大学'],985:['中国科学技术大学','合肥工业大学'],211:['合肥工业大学','安徽大学'],yiben:['安徽师范大学','安徽理工大学','安徽工业大学'],benke:['安徽农业大学','安庆师范大学','淮北师范大学'],zhuanke:['芜湖职业技术学院','安徽职业技术学院']}},
+  heilongjiang:{name:'黑龙江',total:{physical:180000,history:110000},
+    physical:[[99.9,680],[99,650],[97,620],[95,596],[90,564],[80,522],[70,484],[60,448],[50,418],[40,390],[30,362],[20,330],[10,280],[5,222]],
+    history:[[99.9,662],[99,630],[97,600],[95,576],[90,544],[80,502],[70,464],[60,429],[50,398],[40,371],[30,343],[20,312],[10,260],[5,206]],
+    uni:{qingbei:['哈尔滨工业大学'],985:['哈尔滨工业大学'],211:['哈尔滨工程大学','东北林业大学','东北农业大学'],yiben:['黑龙江大学','哈尔滨理工大学','东北石油大学'],benke:['哈尔滨师范大学','齐齐哈尔大学','黑龙江科技大学'],zhuanke:['黑龙江职业学院','哈尔滨职业技术学院']}},
+  jilin:{name:'吉林',total:{physical:150000,history:90000},
+    physical:[[99.9,685],[99,655],[97,624],[95,600],[90,568],[80,526],[70,488],[60,452],[50,422],[40,394],[30,366],[20,334],[10,284],[5,224]],
+    history:[[99.9,665],[99,633],[97,603],[95,580],[90,548],[80,506],[70,468],[60,433],[50,402],[40,375],[30,347],[20,315],[10,263],[5,208]],
+    uni:{qingbei:['吉林大学'],985:['吉林大学'],211:['东北师范大学','延边大学'],yiben:['长春理工大学','东北电力大学','吉林农业大学'],benke:['吉林师范大学','长春工业大学','北华大学'],zhuanke:['长春职业技术学院','吉林工业职业技术学院']}},
+  shanxi:{name:'山西',total:{physical:250000,history:150000},
+    physical:[[99.9,684],[99,654],[97,624],[95,600],[90,568],[80,526],[70,488],[60,452],[50,422],[40,394],[30,366],[20,334],[10,284],[5,224]],
+    history:[[99.9,666],[99,634],[97,604],[95,581],[90,549],[80,507],[70,469],[60,434],[50,403],[40,376],[30,348],[20,316],[10,264],[5,209]],
+    uni:{qingbei:['太原理工大学'],985:['太原理工大学'],211:['太原理工大学'],yiben:['山西大学','中北大学','山西财经大学'],benke:['太原科技大学','山西师范大学','山西农业大学'],zhuanke:['山西省财政税务专科学校','山西职业技术学院']}},
+  yunnan:{name:'云南',total:{physical:230000,history:150000},
+    physical:[[99.9,682],[99,652],[97,622],[95,598],[90,566],[80,524],[70,486],[60,450],[50,420],[40,392],[30,364],[20,332],[10,282],[5,222]],
+    history:[[99.9,664],[99,632],[97,602],[95,579],[90,547],[80,505],[70,467],[60,432],[50,401],[40,374],[30,346],[20,314],[10,262],[5,208]],
+    uni:{qingbei:['云南大学'],985:['云南大学'],211:['云南大学'],yiben:['昆明理工大学','云南师范大学','云南财经大学'],benke:['云南农业大学','西南林业大学','云南民族大学'],zhuanke:['昆明冶金高等专科学校','云南交通职业技术学院']}},
+  guangxi:{name:'广西',total:{physical:320000,history:200000},
+    physical:[[99.9,684],[99,654],[97,624],[95,600],[90,568],[80,526],[70,488],[60,452],[50,422],[40,394],[30,366],[20,334],[10,284],[5,224]],
+    history:[[99.9,666],[99,634],[97,604],[95,581],[90,549],[80,507],[70,469],[60,434],[50,403],[40,376],[30,348],[20,316],[10,264],[5,209]],
+    uni:{qingbei:['广西大学'],985:['广西大学'],211:['广西大学'],yiben:['广西师范大学','广西医科大学','桂林电子科技大学'],benke:['广西民族大学','桂林理工大学','广西科技大学'],zhuanke:['南宁职业技术学院','广西机电职业技术学院']}},
+  guizhou:{name:'贵州',total:{physical:260000,history:160000},
+    physical:[[99.9,680],[99,650],[97,620],[95,596],[90,564],[80,522],[70,484],[60,448],[50,418],[40,390],[30,362],[20,330],[10,280],[5,220]],
+    history:[[99.9,662],[99,630],[97,600],[95,576],[90,544],[80,502],[70,464],[60,429],[50,398],[40,371],[30,343],[20,312],[10,260],[5,206]],
+    uni:{qingbei:['贵州大学'],985:['贵州大学'],211:['贵州大学'],yiben:['贵州师范大学','贵州医科大学','遵义医科大学'],benke:['贵州民族大学','贵州财经大学','贵州理工学院'],zhuanke:['贵州交通职业技术学院','铜仁职业技术学院']}},
+  xinjiang:{name:'新疆',total:{physical:160000,history:120000},
+    physical:[[99.9,678],[99,648],[97,618],[95,594],[90,562],[80,520],[70,482],[60,446],[50,416],[40,388],[30,360],[20,328],[10,278],[5,218]],
+    history:[[99.9,660],[99,628],[97,598],[95,574],[90,542],[80,500],[70,462],[60,427],[50,396],[40,369],[30,341],[20,310],[10,258],[5,204]],
+    uni:{qingbei:['新疆大学'],985:['新疆大学'],211:['新疆大学','石河子大学'],yiben:['新疆医科大学','新疆师范大学','新疆农业大学'],benke:['新疆财经大学','伊犁师范大学','塔里木大学'],zhuanke:['新疆轻工职业技术学院','乌鲁木齐职业大学']}},
+  gansu:{name:'甘肃',total:{physical:170000,history:100000},
+    physical:[[99.9,680],[99,650],[97,620],[95,595],[90,563],[80,521],[70,483],[60,447],[50,417],[40,389],[30,361],[20,329],[10,279],[5,220]],
+    history:[[99.9,662],[99,630],[97,600],[95,576],[90,544],[80,502],[70,464],[60,429],[50,398],[40,371],[30,343],[20,312],[10,260],[5,206]],
+    uni:{qingbei:['兰州大学'],985:['兰州大学'],211:['兰州大学'],yiben:['西北师范大学','兰州理工大学','兰州交通大学'],benke:['甘肃农业大学','甘肃中医药大学','河西学院'],zhuanke:['兰州石化职业技术大学','甘肃工业职业技术学院']}},
+  hainan:{name:'海南',total:{physical:70000,history:45000},
+    physical:[[99.9,682],[99,652],[97,622],[95,598],[90,566],[80,524],[70,486],[60,450],[50,420],[40,392],[30,364],[20,332],[10,282],[5,222]],
+    history:[[99.9,664],[99,632],[97,602],[95,579],[90,547],[80,505],[70,467],[60,432],[50,401],[40,374],[30,346],[20,314],[10,262],[5,208]],
+    uni:{qingbei:['海南大学'],985:['海南大学'],211:['海南大学'],yiben:['海南师范大学','海南医学院','热带海洋学院'],benke:['琼台师范学院','海南热带海洋学院'],zhuanke:['海南职业技术学院','海南软件职业技术学院']}},
+  neimenggu:{name:'内蒙古',total:{physical:140000,history:100000},
+    physical:[[99.9,680],[99,650],[97,620],[95,595],[90,563],[80,521],[70,483],[60,447],[50,417],[40,389],[30,361],[20,329],[10,279],[5,220]],
+    history:[[99.9,662],[99,630],[97,600],[95,576],[90,544],[80,502],[70,464],[60,429],[50,398],[40,371],[30,343],[20,312],[10,260],[5,206]],
+    uni:{qingbei:['内蒙古大学'],985:['内蒙古大学'],211:['内蒙古大学'],yiben:['内蒙古工业大学','内蒙古农业大学','内蒙古师范大学'],benke:['内蒙古民族大学','内蒙古科技大学','赤峰学院'],zhuanke:['内蒙古建筑职业技术学院','包头职业技术学院']}},
+  ningxia:{name:'宁夏',total:{physical:45000,history:30000},
+    physical:[[99.9,678],[99,648],[97,618],[95,593],[90,561],[80,519],[70,481],[60,445],[50,415],[40,387],[30,359],[20,327],[10,277],[5,218]],
+    history:[[99.9,660],[99,628],[97,598],[95,574],[90,542],[80,500],[70,462],[60,427],[50,396],[40,369],[30,341],[20,310],[10,258],[5,204]],
+    uni:{qingbei:['宁夏大学'],985:['宁夏大学'],211:['宁夏大学'],yiben:['北方民族大学','宁夏医科大学','宁夏师范学院'],benke:['宁夏理工学院','中国矿业大学银川学院'],zhuanke:['宁夏职业技术学院','宁夏工商职业技术学院']}},
+  qinghai:{name:'青海',total:{physical:30000,history:25000},
+    physical:[[99.9,676],[99,646],[97,616],[95,592],[90,560],[80,518],[70,480],[60,444],[50,414],[40,386],[30,358],[20,326],[10,276],[5,217]],
+    history:[[99.9,658],[99,626],[97,596],[95,572],[90,540],[80,498],[70,460],[60,425],[50,394],[40,367],[30,339],[20,308],[10,256],[5,202]],
+    uni:{qingbei:['青海大学'],985:['青海大学'],211:['青海大学'],yiben:['青海师范大学','青海民族大学'],benke:['青海理工大学(筹)','青海大学昆仑学院'],zhuanke:['青海交通职业技术学院','青海畜牧兽医职业技术学院']}},
+  xizang:{name:'西藏',total:{physical:15000,history:12000},
+    physical:[[99.9,670],[99,640],[97,610],[95,585],[90,552],[80,510],[70,472],[60,436],[50,406],[40,378],[30,350],[20,318],[10,268],[5,210]],
+    history:[[99.9,652],[99,620],[97,590],[95,565],[90,532],[80,490],[70,452],[60,417],[50,386],[40,359],[30,331],[20,300],[10,248],[5,196]],
+    uni:{qingbei:['西藏大学'],985:['西藏大学'],211:['西藏大学'],yiben:['西藏民族大学','西藏藏医药大学'],benke:['西藏农牧学院','拉萨师范学院'],zhuanke:['西藏职业技术学院']}},
+  other:{name:'其他(通用)',total:{physical:400000,history:280000},
+    physical:[[99.9,688],[99,658],[97,628],[95,605],[90,574],[80,533],[70,496],[60,460],[50,430],[40,402],[30,374],[20,342],[10,292],[5,232]],
+    history:[[99.9,670],[99,638],[97,608],[95,585],[90,554],[80,512],[70,475],[60,440],[50,410],[40,382],[30,354],[20,322],[10,270],[5,215]],
+    uni:{qingbei:['清华大学','北京大学'],985:['省内985高校','重点985大学'],211:['省内211高校','省属重点大学'],yiben:['省内重点一本','省属骨干大学'],benke:['省内公办本科','地方本科学院'],zhuanke:['省内高职高专','职业技术学院']}}
+};
+
+/* ===== 香港地区（DSE / JUPAS 口径）=====
+   香港没有内地式"一分一段"，改用 JUPAS 八大录取率锚定：
+   · 八大资助学位约1.5万/年，2025 JUPAS 申请约4.33万人，获派八大≈28.6%、八大+都会≈35.9%
+   · 因此把"跑者百分位"直接对齐到"DSE考生排位"，mapping 到 八大/自资本科/副学士/落榜
+   本表 hkScore 用 DSE 最佳五科 JUPAS 分(每科5**=7分,满分35)作"等效分"展示，仅作趣味对标 */
+const HK={
+  name:'香港地区',isHK:true,
+  total:{dse:43300},                       // JUPAS 申请人（约）
+  dse:[[99.9,35],[99,31],[98,29],[95,26],[90,23],[80,20],[70,18],[60,16],[50,14],[40,12],[30,10],[20,8],[10,6],[5,4]],
+  // 八大(UGC资助) + 自资/副学士 本地院校
+  uni:{
+    big3:['香港大学','香港中文大学','香港科技大学'],
+    eight:['香港理工大学','香港城市大学','香港浸会大学'],
+    self:['香港都会大学','香港树仁大学','香港恒生大学','香港演艺学院'],
+    sub:['香港大学附属学院','中大专业进修学院','理大专业进修学院','浸大国际学院','都会大学李兆基书院'],
+    fail:[]
+  }
+};
+// 香港层次：按 DSE 考生百分位（≈八大录取竞争位）
+function hkTierOf(pct){
+  if(pct>=99.3)return{key:'big3',name:'港三大',color:'linear-gradient(135deg,#c0392b,#8e44ad)',verdict:'🎉 学神级别！相当于考入港大/中大/科大'};
+  if(pct>=88)return{key:'eight',name:'香港八大',color:'linear-gradient(135deg,#e74c3c,#c0392b)',verdict:'🏆 顶尖！稳进香港八大（资助学位）'};
+  if(pct>=60)return{key:'self',name:'自资本科',color:'linear-gradient(135deg,#f1c40f,#f39c12)',verdict:'🎓 达本科线！可上自资/联招本科'};
+  if(pct>=28)return{key:'sub',name:'副学士',color:'linear-gradient(135deg,#3498db,#2980b9)',verdict:'📙 副学士/高级文凭层次（可再“2+2”升八大）'};
+  return{key:'fail',name:'落榜',color:'linear-gradient(135deg,#7f8c8d,#2c3e50)',verdict:'😵 相当于 DSE 落榜，未达副学士线'};
+}
+// 香港推荐：本地(八大/自资)取前5 + 内地顶尖5所作"同样够得着的内地高校"参考
+const HK_MAINLAND=['清华大学','北京大学','复旦大学','上海交通大学','浙江大学','香港中文大学(深圳)','南方科技大学','中山大学','同济大学','中国科学技术大学'];
+function recommendHK(tierKey){
+  const local=(HK.uni[tierKey]||[]).slice(0,5);
+  const set=new Set(local);
+  let national=[];
+  if(tierKey==='big3'||tierKey==='eight'){ national=HK_MAINLAND.slice(0,5).filter(u=>!set.has(u)); }
+  else if(tierKey==='self'){ national=['深圳大学','广东工业大学','广州大学','香港中文大学(深圳)','南方科技大学'].filter(u=>!set.has(u)); }
+  else if(tierKey==='sub'){ national=['深圳职业技术大学','广东轻工职业技术大学','广州番禺职业技术学院'].filter(u=>!set.has(u)); }
+  return {local,national};
+}
+
+/* ===== 全国院校池（按层次分，用于"全国其他省"推荐，排除本省院校）===== */
+const NATIONAL={
+  qingbei:['清华大学','北京大学','复旦大学','上海交通大学','浙江大学','中国科学技术大学','中国科学院大学','哈尔滨工业大学(尖班)'],
+  985:['复旦大学','上海交通大学','浙江大学','中国科学技术大学','南京大学','哈尔滨工业大学','西安交通大学','武汉大学','华中科技大学','中山大学','北京航空航天大学','同济大学','东南大学','天津大学','南开大学','电子科技大学','四川大学','山东大学','厦门大学','中南大学','大连理工大学','西北工业大学','重庆大学','兰州大学','吉林大学','湖南大学','东北大学'],
+  211:['上海财经大学','中央财经大学','中国传媒大学','北京科技大学','苏州大学','南京师范大学','河海大学','暨南大学','华南师范大学','西南交通大学','西南财经大学','南昌大学','安徽大学','郑州大学','湖南师范大学','武汉理工大学','福州大学','合肥工业大学','太原理工大学','广西大学','贵州大学','云南大学','海南大学','石河子大学','西藏大学','宁夏大学','青海大学','北京林业大学','中国矿业大学','中国石油大学(华东)','江南大学','长安大学'],
+  yiben:['深圳大学','江苏大学','扬州大学','浙江工业大学','浙江师范大学','杭州师范大学','青岛大学','山东师范大学','福建师范大学','江西财经大学','华东交通大学','山西大学','中北大学','河南师范大学','河南理工大学','长沙理工大学','湘潭大学','湖北大学','三峡大学','成都理工大学','四川师范大学','昆明理工大学','贵州师范大学','广西师范大学','河北大学','燕山大学','东北财经大学','黑龙江大学','吉林师范大学','辽宁师范大学','上海理工大学','上海师范大学','广东工业大学','南方科技大学'],
+  benke:['广东技术师范大学','韶关学院','嘉兴大学','湖州师范学院','常州大学','江苏理工学院','齐鲁工业大学','闽南师范大学','江西理工大学','河南工业大学','湖北师范大学','湖南工业大学','成都大学','西华大学','广西民族大学','海南师范大学','河北工程大学','沈阳工业大学','长春大学','哈尔滨师范大学','太原师范学院','兰州城市学院','渭南师范学院','台州学院','绍兴文理学院','泉州师范学院','南昌工程学院','中原工学院','荆楚理工学院'],
+  zhuanke:['深圳职业技术大学','广东轻工职业技术大学','金华职业技术学院','南京工业职业技术大学','山东商业职业技术学院','淄博职业学院','福建船政交通职业学院','九江职业技术学院','黄河水利职业技术学院','武汉职业技术学院','四川工程职业技术学院','成都航空职业技术学院','石家庄职业技术学院','辽宁省交通高等专科学校','天津职业大学','上海工艺美术职业学院','芜湖职业技术学院','湖南工业职业技术学院','昆明冶金高等专科学校','陕西工业职业技术学院']
+};
+
+/* 院校推荐：本省5所 + 全国其他省5所（自动排除本省院校，避免重复） */
+function recommendUnis(localList,tierKey){
+  const local=(localList||[]).slice(0,5);
+  const localSet=new Set(local);
+  const pool=(NATIONAL[tierKey]||[]).filter(u=>!localSet.has(u));
+  // 打散取5所，保证多样
+  const national=pool.sort(()=>Math.random()-0.5).slice(0,5);
+  return {local,national};
+}
+
+const provSel=document.getElementById('prov');
+Object.entries(PROV).forEach(([k,v])=>{const o=document.createElement('option');o.value=k;o.textContent=v.name;if(k==='guangdong')o.selected=true;provSel.appendChild(o);});
+// 追加香港地区选项
+(function(){const o=document.createElement('option');o.value='__HK__';o.textContent='🇭🇰 香港地区 (DSE)';provSel.appendChild(o);})();
+const keleiSel=document.getElementById('kelei');
+function isHK(){return provSel.value==='__HK__';}
+function onProvChange(){
+  const klField=document.getElementById('keleiField');
+  if(isHK()){
+    // 香港：科类切换为 DSE 考生类型（仅展示用，统一按DSE口径）
+    keleiSel.innerHTML='<option value="dse">DSE 考生（JUPAS）</option>';
+    klField.style.opacity=.5; klField.style.pointerEvents='none';
+  }else{
+    keleiSel.innerHTML='<option value="physical">物理类/理科</option><option value="history">历史类/文科</option>';
+    klField.style.opacity=1; klField.style.pointerEvents='auto';
+  }
+}
+provSel.addEventListener('change',onProvChange);
+onProvChange();
+
+let runType='half',gender='M',mode='pct';
+document.querySelectorAll('.tab[data-type]').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab[data-type]').forEach(x=>x.classList.remove('active'));t.classList.add('active');runType=t.dataset.type;});
+document.getElementById('gm').onclick=()=>setGender('M');
+document.getElementById('gf').onclick=()=>setGender('F');
+function setGender(g){gender=g;document.getElementById('gm').classList.toggle('active',g==='M');document.getElementById('gf').classList.toggle('active',g==='F');}
+document.getElementById('mpct').onclick=()=>setMode('pct');
+document.getElementById('mlin').onclick=()=>setMode('linear');
+function setMode(m){mode=m;document.getElementById('mpct').classList.toggle('active',m==='pct');document.getElementById('mlin').classList.toggle('active',m==='linear');}
+function toggleTable(){document.getElementById('tierTableWrap').classList.toggle('hidden');}
+
+const TIERS={
+  half:{M:{elite:66,L1:74,L2:90,L3:105,entry:120},F:{elite:75,L1:84,L2:102,L3:120,entry:138}},
+  full:{M:{elite:140,L1:160,L2:195,L3:230,entry:260},F:{elite:155,L1:180,L2:215,L3:250,entry:285}}
+};
+/* ===== 年龄系数：基于中国田协《大众选手等级评定实施办法》分年龄组标准 =====
+   8个年龄组 × 精英/一级/二级 达标线（分钟），男/女，半马&全马。
+   折算思路：同一水平在各年龄组的达标线不同，用"一级线"比例把X岁成绩折算到34岁以下基准。
+   例：半马男 34岁以下一级=95分，50-54岁一级=110分 → 50岁跑110分≈34岁跑95分 */
+const CAA_GROUPS=["≤34","35-39","40-44","45-49","50-54","55-59","60-64","65+"];
+function caaGI(age){if(age<35)return 0;if(age<40)return 1;if(age<45)return 2;if(age<50)return 3;if(age<55)return 4;if(age<60)return 5;if(age<65)return 6;return 7;}
+// 田协大众等级标准（分钟）：half/full → M/F → 各年龄组[精英,一级,二级]
+const CAA={
+  half:{M:{elite:[85,90,92,95,100,105,110,115],L1:[95,100,102,105,110,115,120,125],L2:[115,120,122,125,130,135,140,145]},
+        F:{elite:[95,100,102,105,110,115,125,130],L1:[105,110,112,115,120,125,135,140],L2:[125,130,132,135,140,145,155,160]}},
+  full:{M:{elite:[180,190,195,200,210,220,230,240],L1:[210,220,225,230,240,250,260,270],L2:[240,250,255,260,270,280,290,300]},
+        F:{elite:[200,210,215,220,230,240,260,270],L1:[230,240,245,250,260,270,290,300],L2:[260,270,275,280,290,300,320,330]}}
+};
+// 年龄系数 = 34岁以下一级线 / 该年龄组一级线（>1 表示该年龄更不容易）
+function ageCoef(age,type,g){
+  const L1=CAA[type][g].L1;
+  return L1[0]/L1[caaGI(age)];
+}
+// 把实际完赛时间折算成"34岁以下基准"等效时间（时间越短=水平越高）
+function applyAge(mins,age,type,g){return mins*ageCoef(age,type,g);}
+// 判定在某年龄组的田协大众等级
+function caaRank(mins,age,type,g){
+  const i=caaGI(age),s=CAA[type][g];
+  if(mins<=s.elite[i])return"精英级";
+  if(mins<=s.L1[i])return"一级";
+  if(mins<=s.L2[i])return"二级";
+  return"二级以下";
+}
+// 填充田协标准对照表（半马/全马 × 男/女）
+(function buildCaaTable(){
+  const el=document.getElementById('caaTable'); if(!el)return;
+  const fm=m=>{const h=Math.floor(m/60),mm=m%60;return (h?h+':'+String(mm).padStart(2,'0'):mm+'分');};
+  let html='<b>中国田协大众选手等级标准（部分）</b><br>';
+  [['half','半马'],['full','全马']].forEach(([tp,tn])=>{
+    [['M','男'],['F','女']].forEach(([g,gn])=>{
+      html+=`<div style="margin:6px 0 2px;font-weight:700;">${tn} · ${gn}</div>`;
+      html+='<table style="border-collapse:collapse;width:100%;font-size:10px;"><tr style="background:#eef1fd;"><td style="padding:3px 5px;border:1px solid #e4e7eb;">年龄组</td><td style="padding:3px 5px;border:1px solid #e4e7eb;">精英</td><td style="padding:3px 5px;border:1px solid #e4e7eb;">一级</td><td style="padding:3px 5px;border:1px solid #e4e7eb;">二级</td></tr>';
+      CAA_GROUPS.forEach((grp,i)=>{
+        const s=CAA[tp][g];
+        html+=`<tr><td style="padding:3px 5px;border:1px solid #e4e7eb;">${grp}</td><td style="padding:3px 5px;border:1px solid #e4e7eb;">${fm(s.elite[i])}</td><td style="padding:3px 5px;border:1px solid #e4e7eb;">${fm(s.L1[i])}</td><td style="padding:3px 5px;border:1px solid #e4e7eb;">${fm(s.L2[i])}</td></tr>`;
+      });
+      html+='</table>';
+    });
+  });
+  html+='<div style="margin-top:6px;color:#9aa5b1;">来源：中国田协《路跑赛事大众选手等级评定实施办法》(2023)。折算按"一级线"比例对齐到34岁以下基准。</div>';
+  el.innerHTML=html;
+})();
+
+function timeToPercentile(mins,type,g){
+  const t=TIERS[type][g];
+  const pts=[[t.elite*.88,99.9],[t.elite,99.5],[t.L1,95],[t.L2,80],[t.L3,60],[t.entry,40],[t.entry*1.15,28],[t.entry*1.35,16],[t.entry*1.6,8],[t.entry*2,2]];
+  if(mins<=pts[0][0])return 99.95;
+  for(let i=0;i<pts.length-1;i++){const[x1,y1]=pts[i],[x2,y2]=pts[i+1];if(mins>=x1&&mins<=x2){return y1+(y2-y1)*(mins-x1)/(x2-x1);}}
+  return 0.5;
+}
+function timeToScoreLinear(mins,type,g){
+  const t=TIERS[type][g];
+  const fast=t.elite*0.85,slow=t.entry*2.0;
+  if(mins<=fast)return 750;
+  if(mins>=slow)return 60;
+  return Math.round(750-(mins-fast)/(slow-fast)*(750-60));
+}
+// 用当前省份数据做插值（不再依赖未定义的GAOKAO）
+function pctToScore(pct,pts){
+  if(pct>=pts[0][0])return pts[0][1];
+  if(pct<=pts[pts.length-1][0])return pts[pts.length-1][1];
+  for(let i=0;i<pts.length-1;i++){const[p1,s1]=pts[i],[p2,s2]=pts[i+1];if(pct<=p1&&pct>=p2){return Math.round(s2+(s1-s2)*(pct-p2)/(p1-p2));}}
+  return pts[pts.length-1][1];
+}
+function scoreToPct(score,pts){
+  if(score>=pts[0][1])return pts[0][0];
+  if(score<=pts[pts.length-1][1])return pts[pts.length-1][0];
+  for(let i=0;i<pts.length-1;i++){const[p1,s1]=pts[i],[p2,s2]=pts[i+1];if(score<=s1&&score>=s2){return p2+(p1-p2)*(score-s2)/(s1-s2);}}
+  return pts[pts.length-1][0];
+}
+function tierOf(pct){
+  if(pct>=99.9)return{key:'qingbei',name:'清华/北大',color:'linear-gradient(135deg,#c0392b,#8e44ad)',verdict:'🎉 学神级别！相当于考上清华/北大'};
+  if(pct>=99)return{key:'985',name:'985',color:'linear-gradient(135deg,#e74c3c,#c0392b)',verdict:'🏆 顶尖学霸！稳上 985 高校'};
+  if(pct>=97)return{key:'211',name:'211',color:'linear-gradient(135deg,#e67e22,#d35400)',verdict:'🎓 优秀！相当于考上 211 高校'};
+  if(pct>=87)return{key:'yiben',name:'一本',color:'linear-gradient(135deg,#f1c40f,#f39c12)',verdict:'📗 不错！达到一本（重点本科）线'};
+  if(pct>=40)return{key:'benke',name:'本科',color:'linear-gradient(135deg,#27ae60,#16a085)',verdict:'📘 达标！能上普通本科院校'};
+  if(pct>=10)return{key:'zhuanke',name:'专科',color:'linear-gradient(135deg,#3498db,#2980b9)',verdict:'📙 专科（高职高专）层次'};
+  return{key:'luobang',name:'落榜',color:'linear-gradient(135deg,#7f8c8d,#2c3e50)',verdict:'😵 相当于高考落榜，未达统招线'};
+}
+
+let LAST=null;
+function calc(){
+  try{
+  const h=+document.getElementById('h').value||0,m=+document.getElementById('m').value||0,s=+document.getElementById('s').value||0;
+  const mins=h*60+m+s/60;
+  if(mins<=0){alert('请输入有效的完赛时间');return;}
+  const age=parseInt(document.getElementById('age').value)||30;
+  const coef=ageCoef(age,runType,gender);
+  const effMins=applyAge(mins,age,runType,gender); // 折算成34岁以下基准等效时间
+  const caaLv=caaRank(mins,age,runType,gender);    // 本年龄组的田协大众等级
+  const kl=document.getElementById('kelei').value;
+  const provKey=provSel.value;
+  const hk=isHK();
+  const pts=hk?HK.dse:PROV[provKey][kl];
+  const total=hk?HK.total.dse:PROV[provKey].total[kl];
+  const uniMap=hk?HK.uni:PROV[provKey].uni;
+
+  let pct,score;
+  if(mode==='pct'){pct=timeToPercentile(effMins,runType,gender);score=pctToScore(pct,pts);}
+  else{score=timeToScoreLinear(effMins,runType,gender);pct=scoreToPct(score,pts);}
+
+  const rank=Math.max(1,Math.round((100-pct)/100*total));
+  const tier=hk?hkTierOf(pct):tierOf(pct);
+  const _rec=(tier.key==='fail'||tier.key==='luobang')?{local:[],national:[]}:(hk?recommendHK(tier.key):recommendUnis(uniMap[tier.key],tier.key));
+  LAST={h,m,s,mins,pct,score,rank,tier,prov:hk?'香港地区':PROV[provKey].name,kl,runType,gender,mode,unis:_rec.local,natUnis:_rec.national,age,coef,effMins,caaLv,hk};
+  LAST.regionNote=hk?'DSE 最佳五科分(满分35)':'等效 2026 高考分';
+  LAST.rankLbl=hk?'全港等效排名':'全省等效排名';
+
+  document.getElementById('rHero').style.background=tier.color;
+  document.getElementById('rBig').textContent=tier.name;
+  document.getElementById('rSub').textContent=`${LAST.prov} · ${runType==='half'?'半马':'全马'} ${h}时${m}分${s}秒 · ${gender==='M'?'男':'女'}`;
+  document.getElementById('rPct').textContent=pct.toFixed(1)+'%';
+  document.getElementById('rScore').textContent=score;
+  document.getElementById('rRank').textContent=rank.toLocaleString();
+  document.getElementById('rTier').textContent=tier.name;
+  // 年龄折算说明
+  const an=document.getElementById('ageNote');
+  if(age && age!==30){
+    const fmt=x=>{const hh=Math.floor(x/60),mm=Math.floor(x%60),ss=Math.round((x%1)*60);return (hh?hh+'时':'')+mm+'分'+(ss?ss+'秒':'');};
+    const gi=caaGI(age);
+    an.style.display='block';
+    an.innerHTML=`🎂 ${age}岁（田协${CAA_GROUPS[gi]}组）· 等级 <b>${caaLv}</b> · 年龄系数 ${coef.toFixed(3)}<br>实际 ${fmt(mins)} → 折算34岁基准等效 ${fmt(effMins)}（${coef>1?'同龄更难·难度加成↑':'更轻松↓'}）`;
+  }else{an.style.display='none';}
+  const vd=document.getElementById('rVerdict');
+  vd.textContent=tier.verdict; vd.style.background=tier.color+'22'; vd.style.color='#c0392b';
+  document.getElementById('barFill').style.width=pct+'%';
+  document.getElementById('barPctTxt').textContent='超过 '+pct.toFixed(1)+'% 的人';
+
+  // 落榜 → 复读提示
+  const rb=document.getElementById('repeatBox');
+  if(tier.key==='luobang'||tier.key==='fail'){
+    rb.innerHTML='<div class="repeat">📕 落榜 · '+(hk?'建议重读一年中六/转读副学士':'建议复读一年')+'<br><span style="font-size:12px;color:#ecf0f1;font-weight:600;">'+(hk?'未达副学士线，明年再战 💪':'未达专科统招线，明年再战 💪')+'</span></div>';
+  } else { rb.innerHTML=''; }
+
+  // 院校推荐：本省5所 + 全国其他省5所
+  const tags=document.getElementById('rUniTags');
+  const tagsNat=document.getElementById('rUniTagsNat');
+  const provNameEl=document.getElementById('rProvName');
+  const colNat=tagsNat?tagsNat.previousElementSibling:null;
+  const colLoc=tags?tags.previousElementSibling:null;
+  if(provNameEl)provNameEl.textContent=LAST.prov;
+  const ut=document.querySelector('.utitle');
+  if(tier.key==='luobang'||tier.key==='fail'){
+    if(tags)tags.innerHTML='<span class="uni-tag" style="background:#2c3e50">暂无可上院校 · '+(hk?'需重读':'需复读')+'</span>';
+    if(tagsNat)tagsNat.innerHTML='';
+    if(colNat)colNat.style.display='none';
+    if(colLoc)colLoc.innerHTML=(hk?'📍 香港本地 · <span>香港地区</span>':'📍 本省 · <span>'+LAST.prov+'</span>');
+    if(ut)ut.textContent=hk?'🎓 可对标院校（2026）':'🎓 可对标院校推荐（2026）';
+  } else {
+    if(colNat)colNat.style.display='block';
+    if(colLoc)colLoc.innerHTML=(hk?'📍 香港本地 · <span>香港地区</span>':'📍 本省 · <span>'+LAST.prov+'</span>');
+    if(ut)ut.textContent=hk?'🎓 可对标院校（2026）':'🎓 可对标院校推荐（2026）';
+    const rec=_rec;
+    if(colNat)colNat.innerHTML=hk?'🇨🇳 内地同等可选':'🇨🇳 全国其他省';
+    if(tags)tags.innerHTML=rec.local.map(u=>`<span class="uni-tag">${u}</span>`).join('');
+    if(tagsNat)tagsNat.innerHTML=rec.national.map(u=>`<span class="uni-tag" style="background:linear-gradient(135deg,#667eea,#764ba2)">${u}</span>`).join('');
+  }
+
+  document.getElementById('lblScore').innerHTML=hk?'等效 2026 DSE 分<br>(最佳五科/35)':'等效 2026 高考分<br>(750分制)';
+  document.getElementById('lblRank').innerHTML=hk?'全港等效排名':'全省等效排名';
+  document.getElementById('rUni').innerHTML=(hk
+    ?'<b>等效 2026 DSE 最佳五科：</b>'+score+' / 35 分（香港 DSE 考生）　<b>全港排名约：</b>'+rank.toLocaleString()+'　<span style="color:#9aa5b1;">八大资助学位约1.5万/年，八大录取率≈28-36%</span>'
+    :'<b>等效 2026 高考分：</b>'+score+' / 750 分（'+PROV[provKey].name+(kl==='physical'?'物理类/理科':'历史类/文科')+'）　<b>全省排名约：</b>'+rank.toLocaleString());
+  document.getElementById('noteBox').innerHTML=
+    '· 口径【'+(mode==='pct'?'百分位对齐':'分数直映')+'】：'+(mode==='pct'?'完赛时间→跑者百分位→同百分位映射高考分':'完赛时间线性映射到0-750分')+'。<br>'+
+    (hk?'· 香港口径：无内地式一分一段，按 <b>JUPAS 八大录取率</b>（2025 八大≈28.6%、八大+都会≈35.9%，资助学位约1.5万）对齐跑者百分位；DSE 分数按最佳五科(每科7分制)估算。<br>':'')+
+    '· 高考展示为 <b>2026 年</b>，数值以历年一分一段/投档线为估算基准（'+(hk?'香港地区':PROV[provKey].name)+'）。跑步人群分布、院校对标均为经验估计。<br>· 结果仅供娱乐，非官方、非精准统计。';
+
+  document.getElementById('result').classList.add('show');
+  document.getElementById('result').scrollIntoView({behavior:'smooth',block:'nearest'});
+  }catch(err){ alert('出错了：'+err.message); }
+}
+
+function shareCard(){
+  if(!LAST){return;}
+  const nick=(document.getElementById('nick').value||'').trim();
+  document.getElementById('csNick').textContent=nick?('🏃 '+nick):'';
+  let topTxt=`${LAST.hk?'🇭🇰 ':''}${LAST.prov} · ${LAST.runType==='half'?'半马':'全马'} ${LAST.h}h${LAST.m}m · ${LAST.gender==='M'?'男':'女'}`;
+  if(LAST.age && LAST.age!==30){ topTxt+=` · ${LAST.age}岁(${LAST.caaLv})`; }
+  document.getElementById('csTop').textContent=topTxt;
+  document.getElementById('csBig').textContent=LAST.tier.name;
+  document.getElementById('csVer').textContent=LAST.tier.verdict.replace(/^[^\s]+\s*/,'');
+  const uniEl=document.getElementById('csUni');
+  if(LAST.tier.key==='luobang'||LAST.tier.key==='fail'){ uniEl.textContent=LAST.hk?'📕 落榜 · 建议重读中六，明年再战':'📕 落榜 · 建议复读一年，明年再战'; }
+  else { uniEl.textContent='🎓 '+(LAST.unis&&LAST.unis.length?LAST.unis.slice(0,3).join(' / '):'—'); }
+  document.getElementById('csPct').textContent=LAST.pct.toFixed(1)+'%';
+  document.getElementById('csScore').textContent=LAST.score;
+  document.getElementById('csRank').textContent=LAST.rank.toLocaleString();
+  document.getElementById('csTier').textContent=LAST.tier.name;
+  html2canvas(document.getElementById('cardShot'),{scale:2,backgroundColor:null}).then(cv=>{
+    document.getElementById('modalImg').src=cv.toDataURL('image/png');
+    document.getElementById('modal').classList.add('show');
+  });
+}
+function closeModal(){document.getElementById('modal').classList.remove('show');}
+document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeModal();};
+</script>
+</body>
+</html>
